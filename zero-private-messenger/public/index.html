@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zero Private Messenger</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="mobile-view-settings">
+    <div id="register-modal" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="register-title">Create Local Account</h2>
+        <p id="register-subtitle">This name stays on your device and can be changed later.</p>
+        <form id="register-form" class="composer">
+          <input id="register-name-input" type="text" maxlength="32" placeholder="Your name" autocomplete="off" />
+          <button id="register-start-btn" type="submit">Start</button>
+        </form>
+      </div>
+    </div>
+
+    <main class="app-shell">
+      <aside class="side-panel">
+        <section id="settings-window" class="panel-stack">
+          <div class="panel-card">
+            <h1 class="app-title">Zero Private Messenger</h1>
+            <p id="panel-note" class="panel-note">Private by default. No trackers. Device-owned keys.</p>
+          </div>
+
+          <section class="panel-card">
+            <div id="local-account-title" class="section-title">Local Account</div>
+            <div class="profile-row">
+              <img id="profile-avatar" class="avatar-lg" alt="avatar" />
+              <label class="avatar-upload-btn" for="avatar-input">Avatar</label>
+              <input id="avatar-input" type="file" accept="image/*" class="hidden" />
+            </div>
+            <form id="profile-form" class="composer">
+              <input id="name-input" type="text" maxlength="32" placeholder="Display name" autocomplete="off" />
+            </form>
+            <div id="profile-line" class="meta-line">Name: ...</div>
+          </section>
+
+          <section id="pairing" class="panel-card">
+            <div id="my-id-line" class="meta-line">My Device ID: ...</div>
+            <div id="pair-code-title" class="section-title" style="margin-top:10px;">Pair Code</div>
+            <textarea id="pair-code-text" class="pair-code" readonly></textarea>
+          </section>
+
+          <section class="panel-card">
+            <div id="settings-title" class="section-title">Settings</div>
+            <form id="settings-form" class="settings-grid">
+              <label class="settings-row">
+                <span id="theme-label">Theme</span>
+                <select id="theme-select">
+                  <option value="auto">Auto</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label class="settings-row">
+                <span id="accent-label">Accent</span>
+                <input id="accent-input" type="color" value="#0a84ff" />
+              </label>
+              <label class="settings-row">
+                <span id="lang-label">Language</span>
+                <select id="lang-select">
+                  <option value="en">English</option>
+                  <option value="ru">Русский</option>
+                </select>
+              </label>
+              <label class="settings-row">
+                <span id="glass-label">Glass</span>
+                <select id="glass-select">
+                  <option value="off">Off</option>
+                  <option value="on">On</option>
+                  <option value="iphone">iPhone</option>
+                </select>
+              </label>
+              <button id="settings-save-btn" type="submit">Save Settings</button>
+            </form>
+          </section>
+
+          <section class="panel-card">
+            <div id="sessions-title" class="section-title">Open Sessions</div>
+            <div id="sessions-list" class="trusted-list"></div>
+          </section>
+        </section>
+
+        <section id="chats-window" class="panel-stack">
+          <section id="trusted" class="panel-card trusted-card">
+            <div class="chats-head">
+              <div id="trusted-title" class="section-title">Trusted Contacts</div>
+              <button id="chats-edit-btn" type="button" class="ghost-btn mini-btn">Edit</button>
+            </div>
+            <input id="trusted-search-input" type="text" placeholder="Find by name or ID..." autocomplete="off" />
+            <form id="pair-add-form" class="pair-add-form">
+              <textarea
+                id="pair-add-input"
+                class="pair-code"
+                placeholder='Paste Pair Code (ZPM1:...) or 16-symbol Device ID...'
+              ></textarea>
+              <button id="add-contact-btn" type="submit" class="mini-btn">Add Contact</button>
+            </form>
+            <div id="trusted-list" class="trusted-list"></div>
+          </section>
+        </section>
+      </aside>
+
+      <section class="chat-panel">
+        <div class="chat-head">
+          <div class="chat-peer">
+            <img id="peer-avatar" class="avatar-md" alt="peer avatar" />
+            <div class="chat-head-main">
+              <div id="peer-name-line" class="peer-name">No active chat</div>
+              <div id="active-chat-line" class="meta-line">Active chat: none</div>
+            </div>
+            <div class="presence-wrap">
+              <span id="peer-presence-dot" class="presence-dot offline"></span>
+              <span id="peer-presence-text" class="meta-line">offline</span>
+            </div>
+            <span id="circle-rec-badge" class="circle-rec-badge hidden">REC ●</span>
+            <div id="typing-indicator" class="typing hidden" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="chat-head-actions">
+            <button id="call-audio-btn" type="button" class="ghost-btn mini-btn icon-btn" title="Audio Call" aria-label="Audio Call">
+              📞
+            </button>
+            <button id="call-video-btn" type="button" class="ghost-btn mini-btn icon-btn" title="Video Call" aria-label="Video Call">
+              🎥
+            </button>
+          </div>
+          <button id="mobile-panels-btn" type="button" class="mobile-panels-btn">Panels</button>
+        </div>
+
+        <div id="messages" class="messages"></div>
+
+        <form id="chat-form" class="composer chat-composer">
+          <div id="record-live" class="record-live hidden" aria-live="polite">
+            <span class="record-dot"></span>
+            <span id="record-mode-label">voice</span>
+            <span id="record-timer">00:00</span>
+            <div class="record-wave" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div id="reply-draft" class="reply-draft hidden">
+            <span id="reply-arrow" class="reply-arrow">↩</span>
+            <div id="reply-draft-text" class="reply-draft-text"></div>
+            <button id="reply-cancel-btn" type="button" class="ghost-btn">✕</button>
+          </div>
+          <div id="attach-chip" class="reply-draft hidden">
+            <span>📎</span>
+            <div id="attach-chip-text" class="reply-draft-text"></div>
+            <button id="attach-cancel-btn" type="button" class="ghost-btn">✕</button>
+          </div>
+          <input id="to-input" type="hidden" />
+          <input id="attach-input" type="file" accept="image/*,video/*" class="hidden" />
+          <button id="attach-btn" type="button" class="ghost-btn mini-btn">📎</button>
+          <button id="record-btn" type="button" class="ghost-btn mini-btn rec-btn">🎙</button>
+          <input id="message-input" type="text" placeholder="Type an encrypted message..." autocomplete="off" />
+          <button id="send-btn" type="submit">Send</button>
+        </form>
+        <div id="draft-media-preview" class="draft-media-preview hidden"></div>
+      </section>
+    </main>
+
+    <div id="mobile-island" class="mobile-island" aria-label="Panel Switcher">
+      <div id="mobile-island-handle" class="island-handle"></div>
+      <button id="tab-chats-btn" type="button" class="island-btn">Chats</button>
+      <button id="tab-settings-btn" type="button" class="island-btn active">Settings</button>
+    </div>
+
+    <div id="call-layer" class="call-layer hidden" aria-live="polite">
+      <div id="incoming-call-screen" class="call-screen hidden">
+        <div class="call-card">
+          <div id="call-incoming-label" class="call-label">Incoming call</div>
+          <img id="call-incoming-avatar" class="call-avatar" alt="caller avatar" />
+          <div id="call-incoming-name" class="call-name">Unknown</div>
+          <div id="call-incoming-mode" class="call-sub">Audio</div>
+          <div class="call-actions">
+            <button id="call-decline-btn" type="button" class="call-btn danger">Decline</button>
+            <button id="call-accept-btn" type="button" class="call-btn success">Accept</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="active-call-screen" class="call-screen hidden">
+        <div class="call-card active">
+          <div id="call-active-label" class="call-label">Connecting…</div>
+          <div class="call-video-wrap">
+            <video id="call-remote-video" autoplay playsinline></video>
+            <video id="call-local-video" autoplay playsinline muted></video>
+          </div>
+          <div id="call-active-name" class="call-name">Unknown</div>
+          <div id="call-active-time" class="call-sub">00:00</div>
+          <details id="call-stats-panel" class="call-stats">
+            <summary id="call-stats-title">WebRTC stats</summary>
+            <div id="call-stats-content" class="call-stats-content">
+              <div id="call-stats-main">No data yet</div>
+              <div id="call-stats-pair">pair: -</div>
+            </div>
+          </details>
+          <div class="call-controls">
+            <button id="call-switch-camera-btn" type="button" class="call-control">🔄</button>
+            <button id="call-toggle-mic-btn" type="button" class="call-control">🎙</button>
+            <button id="call-toggle-video-btn" type="button" class="call-control">🎥</button>
+            <button id="call-speaker-btn" type="button" class="call-control">🔊</button>
+            <button id="call-end-btn" type="button" class="call-control end">⛔</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ended-call-screen" class="call-screen hidden">
+        <div class="call-card">
+          <div id="call-ended-label" class="call-label">Call ended</div>
+          <div id="call-ended-name" class="call-name">Unknown</div>
+          <div id="call-ended-reason" class="call-sub">Done</div>
+          <button id="call-retry-btn" type="button" class="call-btn hidden">Retry</button>
+          <button id="call-ended-close-btn" type="button" class="call-btn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="message-actions" class="modal hidden">
+      <div class="modal-card action-sheet">
+        <div id="action-message-preview" class="action-message-preview"></div>
+        <button id="msg-action-reply" type="button">Reply</button>
+        <button id="msg-action-copy" type="button">Copy</button>
+        <button id="msg-action-forward" type="button">Forward</button>
+        <button id="msg-action-edit" type="button">Edit</button>
+        <button id="msg-action-select" type="button">Select</button>
+        <button id="msg-action-delete" type="button">Delete</button>
+        <button id="msg-action-close" type="button" class="ghost-btn">Close</button>
+      </div>
+    </div>
+
+    <div id="delete-actions" class="modal hidden">
+      <div class="modal-card action-sheet">
+        <button id="delete-for-all-btn" type="button">Delete for everyone</button>
+        <button id="delete-for-me-btn" type="button">Delete only for me</button>
+        <button id="delete-for-peer-btn" type="button">Delete only for contact</button>
+        <button id="delete-cancel-btn" type="button" class="ghost-btn">Cancel</button>
+      </div>
+    </div>
+
+    <div id="bulk-bar" class="bulk-bar hidden">
+      <div id="bulk-count" class="bulk-count">0 selected</div>
+      <button id="bulk-delete-btn" type="button">Delete</button>
+      <button id="bulk-cancel-btn" type="button" class="ghost-btn">Cancel</button>
+    </div>
+
+    <script src="/identity.js"></script>
+    <script src="/account.js"></script>
+    <script src="/history.js"></script>
+    <script src="/trust.js"></script>
+    <script src="/config.js?v=1"></script>
+    <script src="/call.js?v=9"></script>
+    <script src="/app.js?v=72"></script>
+  </body>
+</html>

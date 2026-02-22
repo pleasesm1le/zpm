@@ -1,0 +1,23 @@
+{
+  "name": "zero-private-messenger",
+  "version": "1.0.0",
+  "description": "Privacy-first web messenger with E2EE chat and WebRTC calls",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check public/call.js && node --check public/app.js",
+    "build": "node scripts/build-static.mjs",
+    "deploy:gh-pages": "npm run build && npx gh-pages -d dist"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "liquid-glass-ui": "^1.0.0",
+    "qrcodejs": "^1.0.0",
+    "ws": "^8.19.0"
+  }
+}
